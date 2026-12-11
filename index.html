@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>桃食誌 Taoyuan Eats | 探索桃園在地風味與質感食光</title>
+    <!-- 引入 Google Fonts: Noto Serif TC (標題雜誌感) & Noto Sans TC (內文易讀性) & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@500;700;900&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    <!-- 引入 FontAwesome 圖示庫 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FAF8F5',
+                        warmwhite: '#FFFFFF',
+                        charcoal: '#262320',
+                        muted: '#6E6862',
+                        terracotta: '#C85A32',
+                        amberaccent: '#D97706',
+                        sand: '#EFECE6',
+                        sanddark: '#E2DDD5'
+                    },
+                    fontFamily: {
+                        serif: ['"Noto Serif TC"', 'serif'],
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                        display: ['"Playfair Display"', '"Noto Serif TC"', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 自訂平滑滾動與精緻微互動樣式 */
+        html {
+            scroll-behavior: smooth;
+            background-color: #FAF8F5;
+            color: #262320;
+        }
+        
+        /* 隱藏水平捲軸但保留功能 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* 卡片懸停放大與陰影過渡 */
+        .food-card {
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .food-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 35px -10px rgba(38, 35, 32, 0.1);
+        }
+        .food-card .card-img {
+            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .food-card:hover .card-img {
+            transform: scale(1.06);
+        }
+
+        /* 愛心點擊跳動動畫 */
+        @keyframes heartPop {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.35); }
+            75% { transform: scale(0.9); }
+            100% { transform: scale(1); }
+        }
+        .heart-pop {
+            animation: heartPop 0.35s ease-out forwards;
+        }
+
+        /* 彈窗淡入動畫 */
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(16px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .modal-animate {
+            animation: modalFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* 優雅的圖片備援漸層背景 */
+        .img-fallback-bg {
+            background: linear-gradient(135deg, #EADBC8 0%, #DAC0A3 50%, #C85A32 100%);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-terracotta selection:text-white">
+
+    <!-- ==================== 頂部導覽列 (Sticky Header) ==================== -->
+    <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b border-sanddark transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20 gap-4">
+                
+                <!-- 品牌 Logo -->
+                <a href="#" onclick="resetAllFilters(); return false;" class="flex items-center gap-3 group shrink-0">
+                    <div class="w-10 h-10 rounded-full bg-terracotta text-white flex items-center justify-center shadow-sm group-hover:bg-amberaccent transition-colors">
+                        <i class="fa-solid fa-bowl-rice text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="font-serif font-black text-xl sm:text-2xl tracking-wider text-charcoal block leading-none">桃食誌</span>
+                        <span class="font-display italic text-xs text-terracotta tracking-widest uppercase">Taoyuan Eats</span>
+                    </div>
+                </a>
+
+                <!-- 桌機版快速地區連結 -->
+                <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-muted">
+                    <button onclick="quickSelectDistrict('全部')" class="hover:text-terracotta transition-colors py-1">總覽</button>
+                    <button onclick="quickSelectDistrict('中壢區')" class="hover:text-terracotta transition-colors py-1">中壢・龍岡</button>
+                    <button onclick="quickSelectDistrict('桃園區')" class="hover:text-terracotta transition-colors py-1">桃園・藝文</button>
+                    <button onclick="quickSelectDistrict('大溪區')" class="hover:text-terracotta transition-colors py-1">大溪老街</button>
+                    <button onclick="quickSelectDistrict('龍潭區')" class="hover:text-terracotta transition-colors py-1">龍潭客庄</button>
+                    <button onclick="quickSelectDistrict('蘆竹區')" class="hover:text-terracotta transition-colors py-1">蘆竹南崁</button>
+                </nav>
+
+                <!-- 搜尋框與收藏清單按鈕 -->
+                <div class="flex items-center gap-2 sm:gap-3 flex-1 sm:flex-initial justify-end">
+                    <div class="relative w-full max-w-[190px] sm:max-w-[240px]">
+                        <input type="text" id="searchInput" placeholder="搜尋米干、豆干、咖啡..." 
+                            class="w-full pl-9 pr-8 py-2 bg-warmwhite border border-sanddark rounded-full text-sm text-charcoal placeholder-muted focus:outline-none focus:border-terracotta focus:ring-2 focus:ring-terracotta/20 transition-all">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-muted text-xs"></i>
+                        <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-charcoal p-1" aria-label="清除搜尋">
+                            <i class="fa-solid fa-xmark text-xs"></i>
+                        </button>
+                    </div>
+
+                    <!-- 我的口袋收藏按鈕 -->
+                    <button onclick="toggleFavoritesDrawer()" class="relative flex items-center gap-2 px-3.5 py-2 rounded-full bg-warmwhite border border-sanddark hover:border-terracotta text-charcoal transition-all shadow-sm shrink-0" aria-label="開啟我的收藏清單">
+                        <i class="fa-solid fa-heart text-terracotta"></i>
+                        <span class="hidden sm:inline text-sm font-medium">口袋名單</span>
+                        <span id="favCountBadge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold bg-terracotta text-white rounded-full">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== Hero 精選雜誌封面區塊 ==================== -->
+    <section class="relative overflow-hidden border-b border-sanddark bg-warmwhite">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-16">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                
+                <!-- 左側雜誌主標與引言 -->
+                <div class="lg:col-span-5 space-y-5 order-2 lg:order-1">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sand text-terracotta text-xs font-bold tracking-wider uppercase">
+                        <span class="w-2 h-2 rounded-full bg-terracotta animate-pulse"></span>
+                        本期封面故事・COVER STORY
+                    </div>
+                    
+                    <h1 class="font-serif font-black text-3xl sm:text-4xl lg:text-[42px] text-charcoal leading-[1.25] tracking-tight">
+                        一碗米干的跨時代記憶：<br class="hidden sm:inline">走進中壢龍岡忠貞市場的滇緬晨光
+                    </h1>
+                    
+                    <p class="text-muted text-base sm:text-lg leading-relaxed">
+                        清晨六點的忠貞市場已經熱氣蒸騰。純在來米漿現蒸而成的滑嫩米干，淋上熬煮數小時的濃郁大骨湯頭，打顆半熟蛋包與豬肝，最後撒上一把酥香油蔥——這是屬於桃園獨一無二的文化味覺地圖。
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-3 pt-2">
+                        <button onclick="openArticleModal(1)" class="px-6 py-3.5 rounded-full bg-terracotta hover:bg-[#b04b26] text-white font-medium text-sm sm:text-base shadow-md hover:shadow-lg transition-all flex items-center gap-2">
+                            <span>閱讀完整食記</span>
+                            <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </button>
+                        <button onclick="quickSelectDistrict('中壢區')" class="px-5 py-3.5 rounded-full bg-sand hover:bg-sanddark text-charcoal font-medium text-sm transition-colors">
+                            探索更多中壢美食
+                        </button>
+                    </div>
+
+                    <!-- 編輯推薦資訊小列 -->
+                    <div class="pt-4 border-t border-sand flex items-center gap-6 text-xs text-muted">
+                        <div class="flex items-center gap-1.5">
+                            <i class="fa-solid fa-location-dot text-terracotta"></i>
+                            <span>中壢區・龍岡忠貞商圈</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <i class="fa-solid fa-clock text-amberaccent"></i>
+                            <span>閱讀時間 4 分鐘</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右側精選美食大圖 -->
+                <div class="lg:col-span-7 order-1 lg:order-2">
+                    <div onclick="openArticleModal(1)" class="group cursor-pointer relative rounded-2xl overflow-hidden shadow-xl aspect-[16/10] img-fallback-bg">
+                        <img src="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=1200&q=85" 
+                             alt="中壢忠貞市場手工米干" 
+                             onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                        <!-- 圖片破圖備援視覺 -->
+                        <div class="hidden w-full h-full flex flex-col items-center justify-center text-white p-6 text-center">
+                            <i class="fa-solid fa-bowl-food text-5xl mb-3 opacity-90"></i>
+                            <span class="font-serif text-xl font-bold">忠貞市場手工現蒸米干</span>
+                        </div>
+                        <!-- 圖片右下角懸浮資訊卡 -->
+                        <div class="absolute bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:bottom-5 bg-warmwhite/95 backdrop-blur-md px-4 py-3 rounded-xl shadow-lg border border-sanddark max-w-xs">
+                            <div class="flex items-center justify-between gap-4 mb-1">
+                                <span class="text-xs font-bold text-terracotta">在地人激推 TOP 1</span>
+                                <span class="text-xs font-bold text-amberaccent"><i class="fa-solid fa-star"></i> 4.9</span>
+                            </div>
+                            <p class="font-serif font-bold text-sm text-charcoal">阿美米干 1981・忠貞創始風味</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 互動式篩選與主內容區 ==================== -->
+    <main id="exploreSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+        
+        <!-- 篩選控制台 (Filter Bar) -->
+        <div class="bg-warmwhite rounded-2xl p-5 sm:p-6 shadow-sm border border-sanddark mb-10">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-sand">
+                <div>
+                    <h2 class="font-serif font-bold text-2xl text-charcoal">桃園味覺探索指南</h2>
+                    <p class="text-sm text-muted mt-1">依照行政區或料理風格篩選，發掘你的下一頓美味</p>
+                </div>
+                <div class="flex items-center gap-3 self-start md:self-auto">
+                    <span id="resultCountText" class="text-sm font-medium text-muted bg-sand px-3.5 py-1.5 rounded-full">
+                        顯示全部 8 篇食記
+                    </span>
+                    <button id="resetFilterBtn" onclick="resetAllFilters()" class="hidden text-sm text-terracotta hover:underline font-medium px-2 py-1">
+                        重設條件
+                    </button>
+                </div>
+            </div>
+
+            <!-- 兩排篩選膠囊按鈕 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-5">
+                <!-- 行政區篩選 -->
+                <div>
+                    <label class="block text-xs font-bold text-muted uppercase tracking-wider mb-2.5">
+                        <i class="fa-solid fa-map-pin text-terracotta mr-1"></i> 桃園行政區
+                    </label>
+                    <div id="districtFilters" class="flex flex-wrap gap-2">
+                        <!-- 由 JS 動態生成按鈕 -->
+                    </div>
+                </div>
+
+                <!-- 美食類型篩選 -->
+                <div>
+                    <label class="block text-xs font-bold text-muted uppercase tracking-wider mb-2.5">
+                        <i class="fa-solid fa-utensils text-amberaccent mr-1"></i> 美食類型
+                    </label>
+                    <div id="categoryFilters" class="flex flex-wrap gap-2">
+                        <!-- 由 JS 動態生成按鈕 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 雙欄主版面：左側文章列表 (8欄) + 右側雜誌側邊欄 (4欄) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            
+            <!-- 左側：美食文章卡片網格 -->
+            <div class="lg:col-span-8">
+                <div id="articlesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-7">
+                    <!-- 文章卡片由 JS 動態渲染 -->
+                </div>
+
+                <!-- 查無結果空狀態提示 -->
+                <div id="emptyState" class="hidden bg-warmwhite rounded-2xl border border-sanddark p-12 text-center">
+                    <div class="w-16 h-16 rounded-full bg-sand text-muted flex items-center justify-center mx-auto mb-4 text-2xl">
+                        <i class="fa-solid fa-plate-wheat"></i>
+                    </div>
+                    <h3 class="font-serif font-bold text-xl text-charcoal mb-2">找不到符合條件的美食文章</h3>
+                    <p class="text-muted text-sm mb-6 max-w-md mx-auto">試試看切換其他行政區、放寬美食類型，或清除搜尋關鍵字來探索更多桃園好味道。</p>
+                    <button onclick="resetAllFilters()" class="px-6 py-2.5 rounded-full bg-terracotta text-white text-sm font-medium hover:bg-[#b04b26] transition-colors">
+                        顯示全部推薦美食
+                    </button>
+                </div>
+            </div>
+
+            <!-- 右側：編輯部側邊欄 (Sidebar) -->
+            <aside class="lg:col-span-4 space-y-8 lg:sticky lg:top-24">
+                
+                <!-- 1. 本月熱門美食排行榜 -->
+                <div class="bg-warmwhite rounded-2xl p-6 border border-sanddark shadow-sm">
+                    <div class="flex items-center justify-between mb-5 pb-3 border-b border-sand">
+                        <h3 class="font-serif font-bold text-lg text-charcoal flex items-center gap-2">
+                            <i class="fa-solid fa-fire text-terracotta"></i>
+                            <span>人氣熱搜排行榜</span>
+                        </h3>
+                        <span class="text-xs text-muted">每週更新</span>
+                    </div>
+                    <div id="trendingList" class="space-y-4">
+                        <!-- 由 JS 動態生成 Top 4 -->
+                    </div>
+                </div>
+
+                <!-- 2. 桃園美食區域導覽地圖卡 -->
+                <div class="bg-warmwhite rounded-2xl p-6 border border-sanddark shadow-sm">
+                    <h3 class="font-serif font-bold text-lg text-charcoal mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-compass text-amberaccent"></i>
+                        <span>桃園山海味覺版圖</span>
+                    </h3>
+                    <p class="text-xs text-muted mb-4">點擊區域快速跳轉至當地必吃清單</p>
+                    
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button onclick="quickSelectDistrict('中壢區')" class="group p-3 rounded-xl bg-cream hover:bg-terracotta text-left transition-colors border border-sanddark">
+                            <span class="block font-serif font-bold text-sm text-charcoal group-hover:text-white">中壢區</span>
+                            <span class="block text-xs text-muted group-hover:text-white/80 mt-0.5">米干・中原夜市</span>
+                        </button>
+                        <button onclick="quickSelectDistrict('桃園區')" class="group p-3 rounded-xl bg-cream hover:bg-terracotta text-left transition-colors border border-sanddark">
+                            <span class="block font-serif font-bold text-sm text-charcoal group-hover:text-white">桃園區</span>
+                            <span class="block text-xs text-muted group-hover:text-white/80 mt-0.5">藝文咖啡・觀光夜市</span>
+                        </button>
+                        <button onclick="quickSelectDistrict('大溪區')" class="group p-3 rounded-xl bg-cream hover:bg-terracotta text-left transition-colors border border-sanddark">
+                            <span class="block font-serif font-bold text-sm text-charcoal group-hover:text-white">大溪區</span>
+                            <span class="block text-xs text-muted group-hover:text-white/80 mt-0.5">百年豆干・麥芽花生糖</span>
+                        </button>
+                        <button onclick="quickSelectDistrict('龍潭區')" class="group p-3 rounded-xl bg-cream hover:bg-terracotta text-left transition-colors border border-sanddark">
+                            <span class="block font-serif font-bold text-sm text-charcoal group-hover:text-white">龍潭區</span>
+                            <span class="block text-xs text-muted group-hover:text-white/80 mt-0.5">石門活魚・道地客家菜</span>
+                        </button>
+                        <button onclick="quickSelectDistrict('蘆竹區')" class="col-span-2 group p-3 rounded-xl bg-cream hover:bg-terracotta text-left transition-colors border border-sanddark flex items-center justify-between">
+                            <div>
+                                <span class="block font-serif font-bold text-sm text-charcoal group-hover:text-white">蘆竹區・南崁生活圈</span>
+                                <span class="block text-xs text-muted group-hover:text-white/80 mt-0.5">秘境景觀餐廳・手作烘焙</span>
+                            </div>
+                            <i class="fa-solid fa-chevron-right text-xs text-muted group-hover:text-white"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3. 桃食誌電子報訂閱 -->
+                <div class="bg-charcoal text-cream rounded-2xl p-6 shadow-md relative overflow-hidden">
+                    <div class="absolute -right-6 -bottom-6 text-white/5 text-8xl pointer-events-none">
+                        <i class="fa-solid fa-mug-hot"></i>
+                    </div>
+                    <span class="inline-block px-2.5 py-0.5 rounded bg-terracotta text-white text-[11px] font-bold tracking-wider mb-3">WEEKLY DIGEST</span>
+                    <h3 class="font-serif font-bold text-xl mb-2">訂閱《桃食週報》</h3>
+                    <p class="text-xs text-gray-300 leading-relaxed mb-4">
+                        每週五為你精選 3 間桃園新開幕質感小店與私房巷弄小吃，週末不再煩惱吃什麼。
+                    </p>
+                    <form id="newsletterForm" onsubmit="handleNewsletterSubmit(event)" class="space-y-2.5 relative z-10">
+                        <input type="email" id="newsletterEmail" required placeholder="輸入你的電子信箱..." 
+                            class="w-full px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-amberaccent">
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-amberaccent hover:bg-amber-500 text-charcoal font-bold text-sm transition-colors">
+                            免費訂閱美食情報
+                        </button>
+                    </form>
+                </div>
+
+            </aside>
+        </div>
+    </main>
+
+    <!-- ==================== 頁尾 (Footer) ==================== -->
+    <footer class="bg-warmwhite border-t border-sanddark mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-sand">
+                <div>
+                    <div class="flex items-center gap-2.5 mb-3">
+                        <div class="w-8 h-8 rounded-full bg-terracotta text-white flex items-center justify-center">
+                            <i class="fa-solid fa-bowl-rice text-sm"></i>
+                        </div>
+                        <span class="font-serif font-black text-xl text-charcoal">桃食誌 Taoyuan Eats</span>
+                    </div>
+                    <p class="text-sm text-muted leading-relaxed">
+                        用文字與鏡頭記錄桃園十三區的日常煙火氣。從眷村米干、客庄合菜到藝文特區的精品手沖，陪你吃遍最道地的桃園風景。
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-serif font-bold text-charcoal mb-3">熱門美食主題</h4>
+                    <ul class="space-y-2 text-sm text-muted">
+                        <li><button onclick="quickSelectCategory('在地小吃')" class="hover:text-terracotta transition-colors">桃園傳統在地小吃巡禮</button></li>
+                        <li><button onclick="quickSelectCategory('文青咖啡')" class="hover:text-terracotta transition-colors">週末老宅與藝文咖啡廳</button></li>
+                        <li><button onclick="quickSelectCategory('夜市必吃')" class="hover:text-terracotta transition-colors">桃園＆中原夜市掃街攻略</button></li>
+                        <li><button onclick="quickSelectCategory('特色餐廳')" class="hover:text-terracotta transition-colors">家庭聚餐與客家風味餐廳</button></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-serif font-bold text-charcoal mb-3">編輯部資訊與聲明</h4>
+                    <p class="text-xs text-muted leading-relaxed">
+                        ※ 本站所有餐點價格、營業時間與店家資訊皆為編輯採訪時之參考資訊，實際營業狀況與售價請依各店家現場公告為主。
+                    </p>
+                    <div class="flex items-center gap-3 mt-4">
+                        <a href="#" onclick="showToast('已複製 Instagram 帳號：@taoyuan_eats_mag'); return false;" class="w-9 h-9 rounded-full bg-sand hover:bg-terracotta hover:text-white text-charcoal flex items-center justify-center transition-colors" aria-label="Instagram">
+                            <i class="fa-brands fa-instagram"></i>
+                        </a>
+                        <a href="#" onclick="showToast('已複製 Facebook 粉絲專頁連結'); return false;" class="w-9 h-9 rounded-full bg-sand hover:bg-terracotta hover:text-white text-charcoal flex items-center justify-center transition-colors" aria-label="Facebook">
+                            <i class="fa-brands fa-facebook-f"></i>
+                        </a>
+                        <a href="#" onclick="showToast('合作邀約請寄至：hello@taoyuaneats.tw'); return false;" class="w-9 h-9 rounded-full bg-sand hover:bg-terracotta hover:text-white text-charcoal flex items-center justify-center transition-colors" aria-label="Email">
+                            <i class="fa-regular fa-envelope"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-muted gap-2">
+                <p>&copy; 2026 桃食誌 Taoyuan Eats 美食生活誌. All rights reserved.</p>
+                <p>用心品味桃園的每一道日常佳餚</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== 文章詳情閱讀彈窗 (Article Reader Modal) ==================== -->
+    <div id="articleModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-charcoal/60 backdrop-blur-sm p-3 sm:p-6" role="dialog" aria-modal="true">
+        <div class="min-h-full flex items-center justify-center">
+            <div id="articleModalContent" class="modal-animate relative w-full max-w-3xl bg-warmwhite rounded-3xl shadow-2xl overflow-hidden border border-sanddark my-4">
+                <!-- 彈窗內容由 JS 動態注入 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 我的口袋收藏抽屜 (Favorites Drawer) ==================== -->
+    <div id="favoritesDrawer" class="fixed inset-0 z-50 hidden bg-charcoal/50 backdrop-blur-xs transition-opacity" role="dialog" aria-modal="true">
+        <div class="absolute inset-0" onclick="toggleFavoritesDrawer()"></div>
+        <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-warmwhite shadow-2xl border-l border-sanddark flex flex-col">
+            <!-- 抽屜標題 -->
+            <div class="p-6 border-b border-sand flex items-center justify-between bg-cream">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-heart text-terracotta text-lg"></i>
+                    <h3 class="font-serif font-bold text-xl text-charcoal">我的美食口袋名單</h3>
+                </div>
+                <button onclick="toggleFavoritesDrawer()" class="w-9 h-9 rounded-full bg-warmwhite border border-sanddark hover:bg-sand flex items-center justify-center text-charcoal transition-colors" aria-label="關閉收藏清單">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- 收藏列表內容區 -->
+            <div id="favoritesListContainer" class="flex-1 overflow-y-auto p-6 space-y-4">
+                <!-- 由 JS 動態生成收藏卡片 -->
+            </div>
+
+            <!-- 抽屜底部操作 -->
+            <div class="p-5 border-t border-sand bg-cream flex items-center justify-between">
+                <span id="drawerSummaryText" class="text-xs text-muted">已收藏 0 間口袋餐廳</span>
+                <button onclick="toggleFavoritesDrawer()" class="px-5 py-2 rounded-full bg-charcoal text-white text-sm font-medium hover:bg-terracotta transition-colors">
+                    繼續探索美食
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 全域通知提示框 (Toast Notification) ==================== -->
+    <div id="toastContainer" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] pointer-events-none flex flex-col items-center gap-2"></div>
+
+    <!-- ==================== JavaScript 核心互動與資料邏輯 ==================== -->
+    <script>
+        // 1. 桃園道地美食資料庫 (8篇完整雜誌級食記)
+        const articlesData = [
+            {
+                id: 1,
+                title: "忠貞市場晨光里的滇緬鄉愁：純米漿現蒸手工米干",
+                shopName: "阿美米干 1981・龍岡創始味",
+                district: "中壢區",
+                category: "在地小吃",
+                rating: 4.9,
+                priceRange: "NT$ 75 - 150（參考價）",
+                openHours: "06:00 - 21:00（參考時段）",
+                addressArea: "桃園市中壢區中山東路三段（近忠貞市場）",
+                image: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=900&q=80",
+                fallbackIcon: "fa-bowl-food",
+                tags: ["米干", "忠貞市場", "眷村美食", "早餐首選"],
+                summary: "以純在來米磨漿現蒸而成的寬厚米干，吸附滿滿豬大骨熬製的清甜湯頭，搭配半熟蛋包、滑嫩豬肝與靈魂酸菜，每一口都是龍岡獨有的文化底蘊。",
+                fullContent: [
+                    "來到中壢龍岡忠貞市場，空氣中總飄散著一股獨特的香料與米香。這裡不僅是桃園最具代表性的滇緬文化聚落，更是無數老饕清晨專程驅車前來的美食聖地。堅持使用純在來米浸泡、磨漿後手工蒸製的米干，入口帶有微Q的米香與滑順感，絕非一般工廠機器麵條所能比擬。",
+                    "湯頭是整碗米干的靈魂所在。店家每日凌晨以豬大骨與老母雞慢火熬煮，湯色清澈卻蘊含深厚甘甜。點上一碗「綜合米干」，裡頭豪邁地放入現燙豬肝、梅花肉片與一顆金黃半熟蛋包；上桌後別忘了加入桌邊特製的雲南辣醬與醃漬酸菜，酸辣交織的層次瞬間喚醒味蕾。",
+                    "除了主角米干，一旁的涼拌豌豆粉與現炸破酥包也是必點配角。外皮層層酥鬆的甜味破酥包，內餡包著黑芝麻與橘餅香氣，為這趟龍岡美食巡禮畫下最滿足的句點。"
+                ],
+                mustOrder: [
+                    { name: "招牌綜合米干（加蛋包、豬肝）", price: "約 NT$ 90" },
+                    { name: "雲南涼拌豌豆粉", price: "約 NT$ 55" },
+                    { name: "手工黑芝麻破酥包", price: "約 NT$ 35" }
+                ],
+                comments: [
+                    { author: "龍岡在地人阿宏", date: "2 天前", text: "從小吃到大的味道！一定要加他們家的特製辣油跟酸菜，湯頭喝起來完全不口渴。" },
+                    { author: "Claire Lin", date: "5 天前", text: "假日早上八點去排隊大概等15分鐘，翻桌率很快，豌豆粉超級清爽開胃！" }
+                ]
+            },
+            {
+                id: 2,
+                title: "大溪老街百年黑金傳奇：現滷烏龍豆干與古早味麥芽花生糖",
+                shopName: "老阿伯現滷豆干＆江家古早味花生糖",
+                district: "大溪區",
+                category: "在地小吃",
+                rating: 4.8,
+                priceRange: "NT$ 60 - 180（參考價）",
+                openHours: "09:00 - 18:00（參考時段）",
+                addressArea: "桃園市大溪區中正路・和平老街商圈",
+                image: "https://images.unsplash.com/photo-1541696432-82c6da8ce7bf?auto=format&fit=crop&w=900&q=80",
+                fallbackIcon: "fa-cubes",
+                tags: ["大溪老街", "現滷豆干", "花生糖", "伴手禮"],
+                summary: "大溪好水質孕育出的紮實黑豆干，在陳年老滷汁中翻滾入味，淋上蒜蓉醬油與自製辣椒；轉角再帶一盒現刨拉絲麥芽花生糖，感受最純粹的匠人手藝。",
+                fullContent: [
+                    "大溪之所以能成為台灣豆干的代名詞，歸功於大漢溪清冽甘甜的水質與傳承百年的製豆工藝。走進大溪老街，遠遠就能看見滷鍋冒著白煙，烏黑發亮的大溪黑豆干、素肚、百頁豆腐與黃金蛋在特製中藥滷汁裡載浮載沉。",
+                    "現點現切的熱滷豆干切面充滿細密氣孔，咬下去滷汁在口中迸發，搭配滿滿新鮮蔥花、香菜以及香濃蒜蓉醬汁，簡單卻讓人一口接一口停不下來。",
+                    "吃完鹹食，步行至老街另一頭，師傅正現場將溫熱的麥芽糖與現炒花生粉反覆折疊、延展，刀起刀落切出薄如蟬翼卻層次分明的花生糖。入口完全不黏牙，濃郁花生香氣在舌尖化開，是走訪大溪絕不能錯過的經典滋味。"
+                ],
+                mustOrder: [
+                    { name: "招牌全套現滷豆干拼盤（附黃金蛋）", price: "約 NT$ 130" },
+                    { name: "現切手工麥芽花生糖（盒裝）", price: "約 NT$ 150" },
+                    { name: "古早味冰鎮冬瓜茶", price: "約 NT$ 35" }
+                ],
+                comments: [
+                    { author: "愛吃豆干的傑克", date: "1 週前", text: "素肚跟百頁豆腐吸飽滷汁超讚，辣椒醬很香但後勁很強，建議先加一點試試！" }
+                ]
+            },
+            {
+                id: 3,
+                title: "桃園藝文特區靜謐綠洲：清水模老宅裡的精品手沖與酸種早午餐",
+                shopName: "墨光咖啡 Inklight Roasters",
+                district: "桃園區",
+                category: "文青咖啡",
+                rating: 4.9,
+                priceRange: "NT$ 220 - 380（參考價）",
+                openHours: "09:30 - 18:30（參考時段）",
+                addressArea: "桃園市桃園區同德六街・藝文特區靜巷",
+                image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80",
+                fallbackIcon: "fa-mug-hot",
+                tags: ["藝文特區", "手沖咖啡", "早午餐", "老宅空間"],
+                summary: "隱身在桃園藝文特區綠蔭巷弄中，自家烘焙淺焙衣索比亞水洗豆散發柑橘花香，搭配天然酵母發酵的自製酸種麵包與滑嫩炒蛋，享受慢步調週末。",
+                fullContent: [
+                    "緊鄰桃園市立圖書館新總館的藝文特區靜巷內，藏著許多質感出眾的獨立咖啡館。推開厚實的木門，溫潤的木質調家具與大片落地窗灑進的自然光線，瞬間隔絕了城市車流的喧囂。",
+                    "店內主打自家小批次烘焙咖啡豆，咖啡師會細心詢問你偏好的風味輪廓。推薦點一支水洗處理的衣索比亞耶加雪菲，從熱飲到微涼展現出茉莉花、佛手柑與白桃般的清亮酸質，尾韻乾淨回甘。",
+                    "早午餐盤同樣毫不馬虎，使用自家培養天然酵母低溫發酵 24 小時的鄉村酸種麵包，烤至外脆內韌，塗上法國發酵奶油，搭配焦香培根、炙燒野菇與奶油炒蛋，是桃園週末早晨最療癒的儀式感。"
+                ],
+                mustOrder: [
+                    { name: "單品手沖咖啡（衣索比亞・水洗）", price: "約 NT$ 180" },
+                    { name: "野菇嫩蛋自製酸種麵包早午餐盤", price: "約 NT$ 320" },
+                    { name: "大人味焦糖海鹽布丁", price: "約 NT$ 130" }
+                ],
+                comments: [
+                    { author: "Mina 咖啡筆記", date: "3 天前", text: "空間非常安靜舒適，酸種麵包外皮酥脆內裡濕潤，布丁的焦糖苦甜比例剛剛好！" }
+                ]
+            },
+            {
+                id: 4,
+                title: "桃園觀光夜市深夜食堂：炭香現炸排骨酥湯與雙蛋脆皮蚵仔煎",
+                shopName: "北埔路老牌排骨酥＆嘉義順蚵仔煎",
+                district: "桃園區",
+                category: "夜市必吃",
+                rating: 4.7,
+                priceRange: "NT$ 70 - 160（參考價）",
+                openHours: "17:00 - 00:30（參考時段）",
+                addressArea: "桃園市桃園區北埔路・桃園觀光夜市",
+                image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=80",
+                fallbackIcon: "fa-fire-burner",
+                tags: ["桃園夜市", "排骨酥湯", "蚵仔煎", "宵夜必吃"],
+                summary: "入夜後的北埔路人聲鼎沸，蒸籠裡冒出白煙的冬瓜排骨酥湯入口即化，再來一份邊緣煎到金黃恰恰、粉漿Q彈的雙蛋蚵仔煎，撫慰所有夜貓子的胃。",
+                fullContent: [
+                    "每當夜幕低垂，位於桃園區北埔路的桃園觀光夜市便亮起璀璨燈火。不同於觀光客雲集的超大夜市，這裡更像是桃園在地人下班後覓食的日常廚房，處處是經營超過三十年的老字號攤位。",
+                    "首推必吃先炸後蒸的「冬瓜排骨酥湯」。精選帶軟骨的豬排骨，以五香粉、蒜泥與醬油醃漬入味後炸至金黃，再放入小鋁盅與軟綿冬瓜一同蒸透。排骨輕輕一抿便骨肉分離，湯頭融合了冬瓜清甜與肉汁精華。",
+                    "接著走到轉角的蚵仔煎老攤，老闆熟練地在鐵板上淋下地瓜粉水，鋪滿東石鮮蚵與小白菜，煎至外圈呈現迷人的焦脆冰花狀，最後淋上特調甜辣醬與味噌醬，鹹甜交融讓人大呼過癮。"
+                ],
+                mustOrder: [
+                    { name: "古早味冬瓜排骨酥湯", price: "約 NT$ 75" },
+                    { name: "雙蛋脆皮鮮蚵仔煎", price: "約 NT$ 85" },
+                    { name: "現切滷肉飯（加魯鴨蛋）", price: "約 NT$ 55" }
+                ],
+                comments: [
+                    { author: "夜貓族小陳", date: "4 天前", text: "排骨酥湯的冬瓜超級入味，冷冷的晚上喝一碗全身都暖起來了。" }
+                ]
+            },
+            {
+                id: 5,
+                title: "龍潭客庄山林盛宴：梅干扣肉、薑絲大腸與石門水庫一魚多吃",
+                shopName: "山水緣庭園景觀＆石門活魚老店",
+                district: "龍潭區",
+                category: "特色餐廳",
+                rating: 4.8,
+                priceRange: "NT$ 450 - 700 / 人（參考價）",
+                openHours: "11:00 - 20:30（參考時段）",
+                addressArea: "桃園市龍潭區大北坑休閒農業區＆石門水庫周邊",
+                image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80",
+                fallbackIcon: "fa-utensils",
+                tags: ["客家料理", "石門活魚", "家庭聚餐", "龍潭美食"],
+                summary: "依山傍水的龍潭是桃園客家文化重鎮，肥而不膩的鹹香梅干扣肉、酸香夠勁的薑絲炒大腸，搭配石門水庫現撈烏鰡魚「蒜泥魚片＋砂鍋魚頭」，最適合全家團聚。",
+                fullContent: [
+                    "週末安排一趟龍潭茶園與石門水庫小旅行，中午最適合全家人圍坐圓桌，品嚐最道地的客家風味菜與活魚料理。龍潭的客家菜講究「鹹、香、肥」卻又巧妙運用醃漬食材達到解膩效果。",
+                    "招牌「梅干扣肉」選用三層五花肉，經過油炸逼出多餘油脂後，與日曬陳年的客家梅干菜一同蒸煮數小時。肉質入口即化，夾入鬆軟熱騰騰的白胖刈包中，讓人忍不住多扒兩碗白飯。",
+                    "若來到石門水庫周邊，更不能錯過經典「活魚多吃」。現撈大烏鰡肉質緊實無土味，前半段做成清爽彈牙的「蒜泥白肉魚片」與「糖醋魚塊」，魚頭與魚骨則加入大白菜、豆腐與沙茶熬煮成濃郁的「砂鍋魚頭」，湯鮮味美。"
+                ],
+                mustOrder: [
+                    { name: "客家傳統梅干扣肉（附刈包）", price: "約 NT$ 380" },
+                    { name: "道地白醋薑絲炒大腸", price: "約 NT$ 280" },
+                    { name: "石門活魚三吃（蒜泥・糖醋・砂鍋）", price: "約 NT$ 1,280 起" }
+                ],
+                comments: [
+                    { author: "王爸爸愛旅遊", date: "6 天前", text: "帶長輩來吃非常滿意，菜色份量足、停車也很方便，吃完還能順便去三坑老街散步。" }
+                ]
+            },
+            {
+                id: 6,
+                title: "中原夜市學生族銅板聖地：爆漿湯包、炭烤雞排與手作黑糖粉圓",
+                shopName: "中原實踐路・日新路美食走廊",
+                district: "中壢區",
+                category: "夜市必吃",
+                rating: 4.8,
+                priceRange: "NT$ 50 - 140（參考價）",
+                openHours: "16:30 - 23:30（參考時段）",
+                addressArea: "桃園市中壢區實踐路・日新路（中原大學商圈）",
+                image: "https://images.unsplash.com/photo-1496116218417-1a781b1c416c?auto=format&fit=crop&w=900&q=80",
+                fallbackIcon: "fa-fire",
+                tags: ["中原夜市", "銅板美食", "爆漿湯包", "排隊小吃"],
+                summary: "伴隨無數中原大學生青春記憶的美食一級戰區！皮薄餡多一咬噴汁的蔥肉小籠湯包、先炸後烤刷上獨門蜜汁的厚切雞排，一百多元就能吃得超滿足。",
+                fullContent: [
+                    "位於中壢中原大學旁的中原夜市，是北台灣最具代表性的學區商圈之一。因為主要客群是精打細算的大學生，這裡的攤位不僅價格親民，份量與創意更是競爭激烈，能在此屹立不搖的都是真功夫。",
+                    "走進日新路，絕對會被排隊人龍吸引到「現桿現包小籠湯包」攤前。師傅手速飛快地擀出薄透外皮，包入三星蔥花與新鮮豬絞肉，大火蒸籠出爐後輕輕夾起，沉甸甸的湯汁在皮內晃動，咬開小洞先吸一口鮮甜肉汁，再沾點薑絲鎮江醋，滿分享受。",
+                    "轉個彎來到實踐路，厚實多汁的「炭烤雞排」正滋滋作響。雞排先以高溫鎖住肉汁，再放上木炭爐架刷上特調中藥蜜汁醬，外皮帶著迷人炭火焦香與白芝麻香氣，最後配上一杯手炒黑糖波霸鮮奶，完美復刻大學生的快樂日常。"
+                ],
+                mustOrder: [
+                    { name: "現桿現蒸蔥肉爆漿湯包（8顆）", price: "約 NT$ 75" },
+                    { name: "獨門蜜汁炭烤厚切雞排", price: "約 NT$ 90" },
+                    { name: "手炒黑糖珍珠厚鮮奶", price: "約 NT$ 60" }
+                ],
+                comments: [
+                    { author: "中原校友小宇", date: "1 週前", text: "畢業五年每次回中壢都還是要來吃湯包跟炭烤雞排，味道完全沒變！" }
+                ]
+            },
+            {
+                id: 7,
+                title: "蘆竹南崁山腰上的歐式玻璃屋：眺望飛機起降的午後法式千層",
+                shopName: "山腳莊園景觀咖啡・手作甜點坊",
+                district: "蘆竹區",
+                category: "文青咖啡",
+                rating: 4.7,
+                priceRange: "NT$ 250 - 450（參考價）",
+                openHours: "11:00 - 21:00（參考時段）",
+                addressArea: "桃園市蘆竹區大古山・山腳風景區",
+                image: "https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=900&q=80",
+                fallbackIcon: "fa-cake-candles",
+                tags: ["蘆竹景觀", "法式甜點", "看飛機", "約會餐廳"],
+                summary: "坐落於蘆竹大古山半山腰的純白玻璃屋，坐擁一望無際的桃園海岸線與桃園機場飛機起降美景，品嚐超過 20 層手工法式薄餅堆疊的宇治抹茶千層。",
+                fullContent: [
+                    "距離南崁市區僅需十多分鐘車程的蘆竹大古山一帶，因為地勢開闊無遮蔽，成為桃園人私藏的看夕陽與賞夜景勝地。近年更進駐了多間設計感十足的景觀咖啡廳，其中這座被綠意包圍的純白玻璃屋格外引人注目。",
+                    "坐在戶外露台區，微風輕拂，遠方不僅能看見臺灣海峽的粼粼波光，還能近距離欣賞一架架客機劃破天際、緩緩降落桃園國際機場的療癒畫面。",
+                    "甜點櫃裡的「小山園抹茶法式千層蛋糕」是每日限量招牌。主廚耐心煎製超過二十層薄如紙張的法式可麗餅皮，層層抹上微苦回甘的日本宇治抹茶鮮奶油，入口細膩綿密、甜而不膩，搭配一壺大吉嶺莊園紅茶，就是最浪漫的桃園午後。"
+                ],
+                mustOrder: [
+                    { name: "宇治小山園抹茶法式千層蛋糕", price: "約 NT$ 190" },
+                    { name: "明太子炙燒鮮蝦奶油義大利麵", price: "約 NT$ 360" },
+                    { name: "蜜桃烏龍氣泡冷萃飲", price: "約 NT$ 160" }
+                ],
+                comments: [
+                    { author: "Sophie Tsai", date: "2 週前", text: "傍晚五點左右來最美！可以看到夕陽慢慢掉進海平面，千層蛋糕的奶油非常清爽。" }
+                ]
+            },
+            {
+                id: 8,
+                title: "桃園車站前巷弄裡的匠人靈魂：濃厚系豚骨魚介拉麵與炙燒叉燒",
+                shopName: "桃源麵屋・自家製麵所",
+                district: "桃園區",
+                category: "特色餐廳",
+                rating: 4.8,
+                priceRange: "NT$ 240 - 330（參考價）",
+                openHours: "11:30 - 14:00, 17:00 - 20:30（參考時段）",
+                addressArea: "桃園市桃園區大同路・中正路巷弄",
+                image: "https://images.unsplash.com/photo-1557872943-16a5ac26437e?auto=format&fit=crop&w=900&q=80",
+                fallbackIcon: "fa-bowl-rice",
+                tags: ["桃園車站", "職人拉麵", "炙燒叉燒", "排隊名店"],
+                summary: "每天限量熬煮 12 小時的乳白色濃厚豚骨湯底，融合日本柴魚與小魚乾的鮮味層次，搭配低溫舒肥後噴槍炙燒的厚切豬梅花叉燒，每一口都展現職人執著。",
+                fullContent: [
+                    "在桃園火車站前繁華商圈的靜謐小巷裡，每到用餐時段總能看見一排安靜等候的食客。這間僅有 12 個吧台座位的小型拉麵屋，從製麵、熬湯到叉燒醃製全部在店內獨立完成。",
+                    "招牌「濃厚豚骨魚介拉麵」打破一般濃厚系容易膩口的印象，師傅在熬煮至乳白色的豚骨高湯中，沖入以鯖魚節、宗田節與北海道昆布萃取的魚介高湯，入口先是豚骨的醇厚膠質，緊接著海鮮的鮮甜在鼻腔散開。",
+                    "麵條選用高加水率的中粗捲麵，能牢牢掛住濃郁湯汁；配料更是一時之選——舒肥雞胸肉軟嫩多汁，炙燒豚梅花叉燒則帶著迷人的煙燻焦香，再加上一顆流心酒香溏心蛋，讓桃園的拉麵迷們甘願一訪再訪。"
+                ],
+                mustOrder: [
+                    { name: "特盛濃厚豚骨魚介拉麵（雙叉燒）", price: "約 NT$ 290" },
+                    { name: "炙燒角煮美乃滋叉燒飯", price: "約 NT$ 70" },
+                    { name: "日式胡麻過貓時蔬", price: "約 NT$ 50" }
+                ],
+                comments: [
+                    { author: "拉麵狂熱者Ken", date: "3 週前", text: "湯頭濃度可以客製化調整很貼心，免費加一球細麵之後再配叉燒飯真的飽到天靈蓋！" }
+                ]
+            }
+        ];
+
+        // 2. 應用程式狀態管理
+        const districts = ["全部", "中壢區", "桃園區", "大溪區", "龍潭區", "蘆竹區"];
+        const categories = ["全部", "在地小吃", "文青咖啡", "特色餐廳", "夜市必吃"];
+        
+        let currentState = {
+            district: "全部",
+            category: "全部",
+            searchQuery: "",
+            favorites: JSON.parse(localStorage.getItem("taoyuan_eats_favs") || "[1, 3]"), // 預設收藏兩篇讓使用者體驗功能
+            activeArticleId: null
+        };
+
+        // 3. 初始化頁面
+        document.addEventListener("DOMContentLoaded", () => {
+            renderFilterButtons();
+            renderArticles();
+            renderTrendingSidebar();
+            updateFavoritesUI();
+
+            // 綁定搜尋框即時輸入事件
+            const searchInput = document.getElementById("searchInput");
+            const clearBtn = document.getElementById("clearSearchBtn");
+            
+            searchInput.addEventListener("input", (e) => {
+                currentState.searchQuery = e.target.value.trim();
+                clearBtn.classList.toggle("hidden", currentState.searchQuery === "");
+                renderArticles();
+            });
+
+            // 支援 ESC 鍵關閉彈窗或抽屜
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") {
+                    closeArticleModal();
+                    const drawer = document.getElementById("favoritesDrawer");
+                    if (!drawer.classList.contains("hidden")) {
+                        toggleFavoritesDrawer();
+                    }
+                }
+            });
+        });
+
+        // 4. 渲染篩選按鈕群組
+        function renderFilterButtons() {
+            const districtContainer = document.getElementById("districtFilters");
+            const categoryContainer = document.getElementById("categoryFilters");
+
+            districtContainer.innerHTML = districts.map(dist => {
+                const isActive = currentState.district === dist;
+                return `
+                    <button onclick="setDistrictFilter('${dist}')" 
+                        class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all ${
+                            isActive 
+                            ? 'bg-terracotta text-white shadow-sm' 
+                            : 'bg-cream text-charcoal hover:bg-sand border border-sanddark'
+                        }">
+                        ${dist}
+                    </button>
+                `;
+            }).join("");
+
+            categoryContainer.innerHTML = categories.map(cat => {
+                const isActive = currentState.category === cat;
+                return `
+                    <button onclick="setCategoryFilter('${cat}')" 
+                        class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all ${
+                            isActive 
+                            ? 'bg-charcoal text-white shadow-sm' 
+                            : 'bg-cream text-charcoal hover:bg-sand border border-sanddark'
+                        }">
+                        ${cat}
+                    </button>
+                `;
+            }).join("");
+        }
+
+        // 篩選設定函式
+        function setDistrictFilter(district) {
+            currentState.district = district;
+            renderFilterButtons();
+            renderArticles();
+        }
+
+        function setCategoryFilter(category) {
+            currentState.category = category;
+            renderFilterButtons();
+            renderArticles();
+        }
+
+        function quickSelectDistrict(district) {
+            setDistrictFilter(district);
+            document.getElementById("exploreSection").scrollIntoView({ behavior: "smooth" });
+        }
+
+        function quickSelectCategory(category) {
+            setCategoryFilter(category);
+            document.getElementById("exploreSection").scrollIntoView({ behavior: "smooth" });
+        }
+
+        function clearSearch() {
+            const searchInput = document.getElementById("searchInput");
+            searchInput.value = "";
+            currentState.searchQuery = "";
+            document.getElementById("clearSearchBtn").classList.add("hidden");
+            renderArticles();
+        }
+
+        function resetAllFilters() {
+            currentState.district = "全部";
+            currentState.category = "全部";
+            clearSearch();
+            renderFilterButtons();
+            renderArticles();
+        }
+
+        // 5. 篩選與渲染文章卡片列表
+        function getFilteredArticles() {
+            return articlesData.filter(article => {
+                const matchDistrict = currentState.district === "全部" || article.district === currentState.district;
+                const matchCategory = currentState.category === "全部" || article.category === currentState.category;
+                
+                const q = currentState.searchQuery.toLowerCase();
+                const matchSearch = !q || 
+                    article.title.toLowerCase().includes(q) ||
+                    article.shopName.toLowerCase().includes(q) ||
+                    article.district.toLowerCase().includes(q) ||
+                    article.summary.toLowerCase().includes(q) ||
+                    article.tags.some(tag => tag.toLowerCase().includes(q));
+
+                return matchDistrict && matchCategory && matchSearch;
+            });
+        }
+
+        function renderArticles() {
+            const grid = document.getElementById("articlesGrid");
+            const emptyState = document.getElementById("emptyState");
+            const countText = document.getElementById("resultCountText");
+            const resetBtn = document.getElementById("resetFilterBtn");
+
+            const filtered = getFilteredArticles();
+            const hasActiveFilter = currentState.district !== "全部" || currentState.category !== "全部" || currentState.searchQuery !== "";
+            
+            resetBtn.classList.toggle("hidden", !hasActiveFilter);
+            countText.textContent = hasActiveFilter 
+                ? `篩選出 ${filtered.length} 篇推薦食記` 
+                : `顯示全部 ${filtered.length} 篇食記`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = "";
+                emptyState.classList.remove("hidden");
+                return;
+            }
+
+            emptyState.classList.add("hidden");
+
+            grid.innerHTML = filtered.map(article => {
+                const isFav = currentState.favorites.includes(article.id);
+                return `
+                    <article class="food-card bg-warmwhite rounded-2xl overflow-hidden border border-sanddark flex flex-col justify-between group">
+                        <div>
+                            <!-- 卡片頂部圖片區塊 -->
+                            <div class="relative aspect-[16/10] overflow-hidden img-fallback-bg cursor-pointer" onclick="openArticleModal(${article.id})">
+                                <img src="${article.image}" alt="${article.title}" 
+                                    onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                                    class="card-img w-full h-full object-cover">
+                                <!-- 圖片破圖備援設計 -->
+                                <div class="hidden w-full h-full flex flex-col items-center justify-center text-white p-4 text-center">
+                                    <i class="fa-solid ${article.fallbackIcon} text-4xl mb-2 opacity-90"></i>
+                                    <span class="font-serif text-sm font-bold">${article.shopName}</span>
+                                </div>
+
+                                <!-- 左上角地區與分類標籤 -->
+                                <div class="absolute top-3.5 left-3.5 flex items-center gap-1.5">
+                                    <span class="px-2.5 py-1 rounded-full bg-charcoal/85 backdrop-blur-xs text-white text-xs font-medium">
+                                        ${article.district}
+                                    </span>
+                                    <span class="px-2.5 py-1 rounded-full bg-warmwhite/95 backdrop-blur-xs text-terracotta text-xs font-bold shadow-xs">
+                                        ${article.category}
+                                    </span>
+                                </div>
+
+                                <!-- 右上角收藏愛心按鈕 -->
+                                <button onclick="toggleFavorite(event, ${article.id})" 
+                                    class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-warmwhite/95 hover:bg-white shadow-md flex items-center justify-center transition-transform active:scale-90"
+                                    aria-label="${isFav ? '取消收藏' : '加入收藏'}">
+                                    <i id="heart-icon-${article.id}" class="${isFav ? 'fa-solid text-terracotta' : 'fa-regular text-muted hover:text-terracotta'} fa-heart text-base transition-colors"></i>
+                                </button>
+                            </div>
+
+                            <!-- 卡片文字內容 -->
+                            <div class="p-5 sm:p-6 cursor-pointer" onclick="openArticleModal(${article.id})">
+                                <!-- 店名與星級 -->
+                                <div class="flex items-center justify-between gap-2 text-xs text-muted mb-2">
+                                    <span class="font-medium text-terracotta truncate">${article.shopName}</span>
+                                    <span class="inline-flex items-center gap-1 font-bold text-charcoal shrink-0 bg-sand px-2 py-0.5 rounded-md">
+                                        <i class="fa-solid fa-star text-amberaccent text-[11px]"></i>
+                                        ${article.rating.toFixed(1)}
+                                    </span>
+                                </div>
+
+                                <!-- 文章主標題 -->
+                                <h3 class="font-serif font-bold text-lg sm:text-xl text-charcoal leading-snug mb-2.5 group-hover:text-terracotta transition-colors line-clamp-2">
+                                    ${article.title}
+                                </h3>
+
+                                <!-- 食記摘要 -->
+                                <p class="text-sm text-muted leading-relaxed line-clamp-3 mb-4">
+                                    ${article.summary}
+                                </p>
+
+                                <!-- 標籤列 -->
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${article.tags.map(tag => `
+                                        <span class="text-[11px] px-2 py-0.5 rounded bg-cream text-muted border border-sanddark">
+                                            #${tag}
+                                        </span>
+                                    `).join("")}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 卡片底部資訊與閱讀引導 -->
+                        <div class="px-5 sm:px-6 py-3.5 bg-cream/70 border-t border-sand flex items-center justify-between text-xs">
+                            <span class="text-muted font-medium">
+                                <i class="fa-solid fa-coins text-amberaccent mr-1"></i>${article.priceRange}
+                            </span>
+                            <button onclick="openArticleModal(${article.id})" class="font-bold text-charcoal group-hover:text-terracotta flex items-center gap-1 transition-colors">
+                                <span>閱讀食記</span>
+                                <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+        }
+
+        // 6. 渲染側邊欄熱門排行榜 (Top 4)
+        function renderTrendingSidebar() {
+            const container = document.getElementById("trendingList");
+            const topArticles = [...articlesData].sort((a, b) => b.rating - a.rating).slice(0, 4);
+
+            container.innerHTML = topArticles.map((item, idx) => `
+                <div onclick="openArticleModal(${item.id})" class="flex items-start gap-3.5 group cursor-pointer">
+                    <span class="font-display italic font-bold text-2xl leading-none ${idx === 0 ? 'text-terracotta' : 'text-sanddark group-hover:text-amberaccent'} transition-colors w-6 shrink-0 pt-0.5">
+                        0${idx + 1}
+                    </span>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2 text-[11px] text-muted mb-0.5">
+                            <span class="text-terracotta font-medium">${item.district}</span>
+                            <span>•</span>
+                            <span>${item.category}</span>
+                        </div>
+                        <h4 class="font-serif font-bold text-sm text-charcoal group-hover:text-terracotta transition-colors line-clamp-2 leading-snug">
+                            ${item.title}
+                        </h4>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        // 7. 收藏口袋名單功能 (LocalStorage 持久化)
+        function toggleFavorite(event, articleId) {
+            if (event) event.stopPropagation();
+
+            const index = currentState.favorites.indexOf(articleId);
+            const article = articlesData.find(a => a.id === articleId);
+            let added = false;
+
+            if (index === -1) {
+                currentState.favorites.push(articleId);
+                added = true;
+                showToast(`已將「${article.shopName}」加入口袋名單`);
+            } else {
+                currentState.favorites.splice(index, 1);
+                showToast(`已從口袋名單移除「${article.shopName}」`);
+            }
+
+            localStorage.setItem("taoyuan_eats_favs", JSON.stringify(currentState.favorites));
+            updateFavoritesUI();
+            renderArticles();
+
+            // 觸發愛心跳動動畫
+            const heartIcon = document.getElementById(`heart-icon-${articleId}`);
+            if (heartIcon && added) {
+                heartIcon.classList.add("heart-pop");
+            }
+            
+            // 若彈窗正開啟同一篇文章，同步更新彈窗內的愛心狀態
+            if (currentState.activeArticleId === articleId) {
+                updateModalFavoriteButton(articleId);
+            }
+        }
+
+        function updateFavoritesUI() {
+            const count = currentState.favorites.length;
+            document.getElementById("favCountBadge").textContent = count;
+            document.getElementById("drawerSummaryText").textContent = `已收藏 ${count} 間桃園口袋餐廳`;
+
+            const container = document.getElementById("favoritesListContainer");
+            if (count === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12">
+                        <div class="w-16 h-16 rounded-full bg-sand text-muted flex items-center justify-center text-2xl mb-4">
+                            <i class="fa-regular fa-heart"></i>
+                        </div>
+                        <h4 class="font-serif font-bold text-lg text-charcoal mb-1">你的口袋名單還是空的</h4>
+                        <p class="text-xs text-muted max-w-xs leading-relaxed">瀏覽文章時點擊卡片右上角的愛心圖示，就能把想吃的桃園美食存進這裡！</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const favArticles = articlesData.filter(a => currentState.favorites.includes(a.id));
+            container.innerHTML = favArticles.map(item => `
+                <div class="flex gap-3.5 p-3.5 rounded-2xl bg-cream border border-sanddark hover:border-terracotta transition-all group">
+                    <div onclick="toggleFavoritesDrawer(); openArticleModal(${item.id});" class="w-20 h-20 rounded-xl overflow-hidden shrink-0 img-fallback-bg cursor-pointer">
+                        <img src="${item.image}" alt="${item.shopName}" 
+                            onerror="this.style.display='none';"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+                    </div>
+                    <div class="flex-1 min-w-0 flex flex-col justify-between">
+                        <div onclick="toggleFavoritesDrawer(); openArticleModal(${item.id});" class="cursor-pointer">
+                            <div class="flex items-center gap-1.5 text-[11px] mb-0.5">
+                                <span class="px-2 py-0.5 rounded bg-terracotta/10 text-terracotta font-bold">${item.district}</span>
+                                <span class="text-muted">${item.category}</span>
+                            </div>
+                            <h5 class="font-serif font-bold text-sm text-charcoal group-hover:text-terracotta truncate">${item.shopName}</h5>
+                            <p class="text-xs text-muted truncate mt-0.5">${item.priceRange}</p>
+                        </div>
+                        <div class="flex items-center justify-between pt-1.5">
+                            <button onclick="toggleFavoritesDrawer(); openArticleModal(${item.id});" class="text-xs font-bold text-terracotta hover:underline">
+                                查看食記
+                            </button>
+                            <button onclick="toggleFavorite(event, ${item.id})" class="text-xs text-muted hover:text-charcoal" title="移除收藏">
+                                <i class="fa-solid fa-trash-can"></i> 移除
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function toggleFavoritesDrawer() {
+            const drawer = document.getElementById("favoritesDrawer");
+            const isHidden = drawer.classList.contains("hidden");
+            if (isHidden) {
+                updateFavoritesUI();
+                drawer.classList.remove("hidden");
+                document.body.style.overflow = "hidden";
+            } else {
+                drawer.classList.add("hidden");
+                document.body.style.overflow = "";
+            }
+        }
+
+        // 8. 文章詳情閱讀彈窗 (Article Modal) 與留言互動
+        function openArticleModal(articleId) {
+            const article = articlesData.find(a => a.id === articleId);
+            if (!article) return;
+
+            currentState.activeArticleId = articleId;
+            const isFav = currentState.favorites.includes(articleId);
+            const modal = document.getElementById("articleModal");
+            const content = document.getElementById("articleModalContent");
+
+            content.innerHTML = `
+                <!-- 頂部封面圖與關閉按鈕 -->
+                <div class="relative h-64 sm:h-80 img-fallback-bg">
+                    <img src="${article.image}" alt="${article.title}" 
+                        onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                        class="w-full h-full object-cover">
+                    <div class="hidden w-full h-full flex flex-col items-center justify-center text-white">
+                        <i class="fa-solid ${article.fallbackIcon} text-5xl mb-2"></i>
+                        <span class="font-serif text-xl font-bold">${article.shopName}</span>
+                    </div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-charcoal/80 via-charcoal/20 to-transparent"></div>
+                    
+                    <!-- 右上角操作按鈕列 -->
+                    <div class="absolute top-4 right-4 flex items-center gap-2.5">
+                        <button id="modalFavBtn" onclick="toggleFavorite(event, ${article.id})" 
+                            class="px-3.5 py-2 rounded-full bg-warmwhite/95 hover:bg-white text-charcoal text-xs font-bold shadow-md flex items-center gap-1.5 transition-all">
+                            <i class="${isFav ? 'fa-solid text-terracotta' : 'fa-regular text-muted'} fa-heart"></i>
+                            <span>${isFav ? '已收藏' : '加入口袋'}</span>
+                        </button>
+                        <button onclick="closeArticleModal()" class="w-9 h-9 rounded-full bg-warmwhite/95 hover:bg-white text-charcoal shadow-md flex items-center justify-center transition-colors" aria-label="關閉文章">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+
+                    <!-- 封面底部標題區 -->
+                    <div class="absolute bottom-5 left-5 right-5 sm:left-8 sm:right-8 text-white">
+                        <div class="flex flex-wrap items-center gap-2 mb-2">
+                            <span class="px-2.5 py-0.5 rounded-full bg-terracotta text-white text-xs font-bold">${article.district}</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-xs text-white text-xs">${article.category}</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-amberaccent text-charcoal text-xs font-bold">
+                                <i class="fa-solid fa-star"></i> ${article.rating.toFixed(1)}
+                            </span>
+                        </div>
+                        <h2 class="font-serif font-black text-2xl sm:text-3xl leading-tight">${article.title}</h2>
+                    </div>
+                </div>
+
+                <!-- 文章主體內容 -->
+                <div class="p-5 sm:p-8 space-y-8">
+                    
+                    <!-- 店家實用資訊卡 -->
+                    <div class="bg-cream rounded-2xl p-5 border border-sanddark grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                        <div class="flex items-start gap-3">
+                            <i class="fa-solid fa-store text-terracotta mt-1"></i>
+                            <div>
+                                <span class="block text-xs text-muted">推薦店家</span>
+                                <span class="font-bold text-charcoal">${article.shopName}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <i class="fa-solid fa-coins text-amberaccent mt-1"></i>
+                            <div>
+                                <span class="block text-xs text-muted">平均消費（參考）</span>
+                                <span class="font-medium text-charcoal">${article.priceRange}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <i class="fa-solid fa-location-dot text-terracotta mt-1"></i>
+                            <div>
+                                <span class="block text-xs text-muted">所在區域</span>
+                                <span class="font-medium text-charcoal">${article.addressArea}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <i class="fa-regular fa-clock text-amberaccent mt-1"></i>
+                            <div>
+                                <span class="block text-xs text-muted">推薦造訪時段（參考）</span>
+                                <span class="font-medium text-charcoal">${article.openHours}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 編輯完整食記段落 -->
+                    <div class="space-y-4 text-charcoal text-base leading-[1.85]">
+                        ${article.fullContent.map(p => `<p>${p}</p>`).join("")}
+                    </div>
+
+                    <!-- 編輯部推薦必點菜色清單 -->
+                    <div class="bg-warmwhite rounded-2xl p-5 sm:p-6 border-2 border-dashed border-sanddark">
+                        <h4 class="font-serif font-bold text-lg text-charcoal mb-3.5 flex items-center gap-2">
+                            <i class="fa-solid fa-utensils text-terracotta"></i>
+                            <span>編輯部推薦必點清單</span>
+                        </h4>
+                        <ul class="divide-y divide-sand">
+                            ${article.mustOrder.map(dish => `
+                                <li class="py-2.5 flex items-center justify-between text-sm">
+                                    <span class="font-medium text-charcoal flex items-center gap-2">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>
+                                        ${dish.name}
+                                    </span>
+                                    <span class="text-muted font-medium">${dish.price}</span>
+                                </li>
+                            `).join("")}
+                        </ul>
+                        <p class="text-[11px] text-muted mt-3">* 以上菜色價格僅供參考，實際售價請依店家現場菜單為準。</p>
+                    </div>
+
+                    <!-- 饕客留言互動區 -->
+                    <div class="pt-6 border-t border-sand">
+                        <h4 class="font-serif font-bold text-lg text-charcoal mb-4 flex items-center justify-between">
+                            <span>饕客食記留言板 (<span id="commentCount">${article.comments.length}</span>)</span>
+                            <span class="text-xs font-normal text-muted">歡迎分享你的用餐心得</span>
+                        </h4>
+
+                        <!-- 新增留言表單 -->
+                        <form onsubmit="handleAddComment(event, ${article.id})" class="bg-cream p-4 rounded-2xl border border-sanddark mb-6 space-y-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <input type="text" id="commentAuthorInput" required placeholder="你的暱稱（例：桃園吃貨）" 
+                                    class="sm:col-span-1 px-3.5 py-2 rounded-xl bg-warmwhite border border-sanddark text-sm focus:outline-none focus:border-terracotta">
+                                <input type="text" id="commentTextInput" required placeholder="寫下你最推薦哪一道菜或用餐感想..." 
+                                    class="sm:col-span-2 px-3.5 py-2 rounded-xl bg-warmwhite border border-sanddark text-sm focus:outline-none focus:border-terracotta">
+                            </div>
+                            <div class="flex justify-end">
+                                <button type="submit" class="px-5 py-2 rounded-full bg-charcoal hover:bg-terracotta text-white text-xs font-bold transition-colors">
+                                    發佈留言
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- 留言列表 -->
+                        <div id="modalCommentsList" class="space-y-3">
+                            ${renderCommentsHTML(article.comments)}
+                        </div>
+                    </div>
+
+                </div>
+            `;
+
+            modal.classList.remove("hidden");
+            document.body.style.overflow = "hidden";
+        }
+
+        function updateModalFavoriteButton(articleId) {
+            const btn = document.getElementById("modalFavBtn");
+            if (!btn) return;
+            const isFav = currentState.favorites.includes(articleId);
+            btn.innerHTML = `
+                <i class="${isFav ? 'fa-solid text-terracotta' : 'fa-regular text-muted'} fa-heart"></i>
+                <span>${isFav ? '已收藏' : '加入口袋'}</span>
+            `;
+        }
+
+        function closeArticleModal() {
+            const modal = document.getElementById("articleModal");
+            modal.classList.add("hidden");
+            currentState.activeArticleId = null;
+            document.body.style.overflow = "";
+        }
+
+        // 點擊彈窗背景遮罩關閉
+        document.getElementById("articleModal").addEventListener("click", (e) => {
+            if (e.target.id === "articleModal" || e.target.parentElement.id === "articleModal") {
+                closeArticleModal();
+            }
+        });
+
+        // 9. 留言板渲染與新增處理
+        function renderCommentsHTML(comments) {
+            if (!comments || comments.length === 0) {
+                return `<p class="text-sm text-muted text-center py-4">目前還沒有留言，快來搶頭香分享你的美食體驗吧！</p>`;
+            }
+            return comments.map(c => `
+                <div class="p-4 rounded-xl bg-warmwhite border border-sand flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-full bg-sand text-terracotta font-serif font-bold text-sm flex items-center justify-center shrink-0">
+                        ${c.author.charAt(0)}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="font-bold text-xs text-charcoal">${escapeHTML(c.author)}</span>
+                            <span class="text-[11px] text-muted">${c.date}</span>
+                        </div>
+                        <p class="text-sm text-charcoal/90 leading-relaxed">${escapeHTML(c.text)}</p>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function handleAddComment(event, articleId) {
+            event.preventDefault();
+            const authorInput = document.getElementById("commentAuthorInput");
+            const textInput = document.getElementById("commentTextInput");
+            
+            const author = authorInput.value.trim();
+            const text = textInput.value.trim();
+            if (!author || !text) return;
+
+            const article = articlesData.find(a => a.id === articleId);
+            if (article) {
+                article.comments.unshift({
+                    author: author,
+                    date: "剛剛",
+                    text: text
+                });
+
+                document.getElementById("modalCommentsList").innerHTML = renderCommentsHTML(article.comments);
+                document.getElementById("commentCount").textContent = article.comments.length;
+                authorInput.value = "";
+                textInput.value = "";
+                showToast("感謝分享！你的美食評論已成功發佈");
+            }
+        }
+
+        // 10. 電子報訂閱表單互動
+        function handleNewsletterSubmit(event) {
+            event.preventDefault();
+            const emailInput = document.getElementById("newsletterEmail");
+            if (emailInput.value.trim()) {
+                showToast(`訂閱成功！《桃食週報》將寄送至 ${emailInput.value.trim()}`);
+                emailInput.value = "";
+            }
+        }
+
+        // 11. 全域優雅 Toast 提示系統 (取代 alert)
+        function showToast(message) {
+            const container = document.getElementById("toastContainer");
+            const toast = document.createElement("div");
+            toast.className = "px-5 py-3 rounded-full bg-charcoal text-white text-xs sm:text-sm font-medium shadow-xl border border-white/10 flex items-center gap-2.5 transition-all duration-300 opacity-0 translate-y-3";
+            toast.innerHTML = `
+                <i class="fa-solid fa-circle-check text-amberaccent"></i>
+                <span>${escapeHTML(message)}</span>
+            `;
+            container.appendChild(toast);
+
+            // 進場動畫
+            requestAnimationFrame(() => {
+                toast.classList.remove("opacity-0", "translate-y-3");
+            });
+
+            // 3秒後自動淡出移除
+            setTimeout(() => {
+                toast.classList.add("opacity-0", "translate-y-3");
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // XSS 防護字串跳脫工具
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag]));
+        }
+    </script>
+</body>
+</html>
